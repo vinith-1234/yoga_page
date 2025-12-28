@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Premium Dashboard</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* --------------------------------------------
+   THEME VARIABLES
+---------------------------------------------*/
+        :root {
+            --bg: linear-gradient(135deg, #ece9f1, #f6f7fb);
+            --card-bg: rgba(255, 255, 255, 0.55);
+            --text: #222;
+            --accent: #5b52ff;
+            --shadow: rgba(0, 0, 0, 0.10);
+            --blur: blur(12px);
+        }
+
+        body.dark {
+            --bg: linear-gradient(135deg, #0e0e10, #1d1d26);
+            --card-bg: rgba(25, 25, 25, 0.6);
+            --text: #f2f2f2;
+            --accent: #8b89ff;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --blur: blur(14px);
+        }
+
+        /* --------------------------------------------
+   GLOBAL STYLES
+---------------------------------------------*/
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Inter", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.4s ease;
+        }
+
+        /* --------------------------------------------
+   HEADER
+---------------------------------------------*/
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 30px;
+            backdrop-filter: var(--blur);
+            background: var(--card-bg);
+            box-shadow: 0 4px 20px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .toggle-btn {
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        /* --------------------------------------------
+   LAYOUT
+---------------------------------------------*/
+        .container {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 28px;
+        }
+
+        /* --------------------------------------------
+   CARD DESIGN
+---------------------------------------------*/
+        .card {
+            padding: 22px;
+            background: var(--card-bg);
+            backdrop-filter: var(--blur);
+            border-radius: 18px;
+            box-shadow: 0 6px 22px var(--shadow);
+            animation: fadeIn 0.7s ease forwards;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 28px var(--shadow);
+            transition: 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --------------------------------------------
+   EXPORT + FILTER BUTTONS
+---------------------------------------------*/
+        .export-btn {
+            margin-top: 12px;
+            padding: 6px 16px;
+            border-radius: 10px;
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-box {
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>Premium Analytics Dashboard</h2>
+        <button id="themeToggle" class="toggle-btn">🌗 Theme</button>
+    </div>
+
+    <div class="container">
+
+        <!-- LINE CHART CARD -->
+        <div class="card">
+            <h3>Daily User Activity</h3>
+
+            <div class="filter-box">
+                <select id="userFilter">
+                    <option value="7">Last 7 days</option>
+                    <option value="15">Last 15 days</option>
+                    <option value="30">Last 30 days</option>
+                </select>
+            </div>
+
+            <canvas id="usersChart"></canvas>
+            <button class="export-btn" onclick="exportPng(usersChart, 'daily_users.png')">Export PNG</button>
+        </div>
+
+        <!-- PIE CHART CARD -->
+        <div class="card">
+            <h3>Course Distribution</h3>
+            <canvas id="pieChart"></canvas>
+            <button class="export-btn" onclick="exportPng(pieChart, 'course_distribution.png')">Export PNG</button>
+        </div>
+
+        <!-- CSV EXPORT CARD -->
+        <div class="card">
+            <h3>Export All Data (CSV)</h3>
+            <button class="export-btn" onclick="exportCSV()">Download CSV</button>
+        </div>
+
+    </div>
+
+    <script>
+        /* --------------------------------------------
+   THEME TOGGLE
+---------------------------------------------*/
+        document.getElementById("themeToggle").onclick = () => {
+            document.body.classList.toggle("dark");
+        };
+
+
+        /* --------------------------------------------
+           DATA GENERATOR
+        ---------------------------------------------*/
+        function generateRandomData(days) {
+            let labels = [];
+            let values = [];
+            for (let i = 1; i <= days; i++) {
+                labels.push("Day " + i);
+                values.push(Math.floor(Math.random() * 900) + 100);
+            }
+            return {
+                labels,
+                values
+            };
+        }
+
+
+        /* --------------------------------------------
+           LINE CHART
+        ---------------------------------------------*/
+        let ctx1 = document.getElementById("usersChart");
+        let dataset7 = generateRandomData(7);
+
+        let usersChart = new Chart(ctx1, {
+            type: "line",
+            data: {
+                labels: dataset7.labels,
+                datasets: [{
+                    label: "Users",
+                    data: dataset7.values,
+                    borderWidth: 3,
+                    borderColor: "#5b52ff",
+                    tension: 0.45,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#fff",
+                    pointBorderColor: "#5b52ff",
+                    fill: true,
+                    backgroundColor: "rgba(91,82,255,0.18)"
+                }]
+            },
+            options: {
+                animation: {
+                    duration: 900
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        /* FILTER FUNCTION */
+        document.getElementById("userFilter").onchange = function() {
+            let days = parseInt(this.value);
+            let data = generateRandomData(days);
+
+            usersChart.data.labels = data.labels;
+            usersChart.data.datasets[0].data = data.values;
+            usersChart.update();
+        };
+
+
+        /* --------------------------------------------
+           PIE CHART
+        ---------------------------------------------*/
+        let ctx2 = document.getElementById("pieChart");
+
+        let pieChart = new Chart(ctx2, {
+            type: "pie",
+            data: {
+                labels: ["Python", "Frontend", "Backend", "AI", "DSA"],
+                datasets: [{
+                    data: [32, 25, 18, 20, 5],
+                    backgroundColor: [
+                        "#5b52ff",
+                        "#10b981",
+                        "#f59e0b",
+                        "#ef4444",
+                        "#6366f1"
+                    ],
+                    borderWidth: 2,
+                    borderColor: "#fff"
+                }]
+            },
+            options: {
+                animation: {
+                    animateRotate: true,
+                    animateScale: true
+                }
+            }
+        });
+
+
+        /* --------------------------------------------
+           EXPORT CHART AS PNG
+        ---------------------------------------------*/
+        function exportPng(chart, filename) {
+            let link = document.createElement("a");
+            link.download = filename;
+            link.href = chart.toBase64Image();
+            link.click();
+        }
+
+
+        /* --------------------------------------------
+           EXPORT CSV FILE
+        ---------------------------------------------*/
+        function exportCSV() {
+            let csv = "Day,Users\n";
+            let labels = usersChart.data.labels;
+            let values = usersChart.data.datasets[0].data;
+
+            for (let i = 0; i < labels.length; i++) {
+                csv += `${labels[i]},${values[i]}\n`;
+            }
+
+            let blob = new Blob([csv], {
+                type: "text/csv"
+            });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "dashboard_data.csv";
+            link.click();
+        }
+    </script>
+
+</body>
+
+</html>
